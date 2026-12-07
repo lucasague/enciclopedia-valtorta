@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Enciclopedia</title>
+<style>
+html,body{height:100%;margin:0}body{background:#141414;color:#ddd;font:18px/1.4 system-ui,sans-serif;display:grid;place-items:center}
+#c{max-width:22em;padding:1.5em;text-align:center}input,button{font:inherit;padding:.6em .8em;border-radius:.5em;border:1px solid #555;background:#222;color:#eee;width:100%;box-sizing:border-box;margin-top:.6em}
+button{background:#3a5;border-color:#3a5;color:#fff}#m{color:#e99;min-height:1.4em;margin-top:.6em}
+</style></head><body><div id="c"><div id="e">Abriendo…</div></div>
+<script>
+(async()=>{
+const e=document.getElementById('e'),G='vt-llave';
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
+let h=location.hash.slice(1),k=null,resto=h;
+const m=h.match(/^k=([A-Za-z0-9_-]{43})(?:&(.*))?$/);
+if(m){k=m[1];resto=m[2]||'';try{localStorage.setItem(G,k)}catch(_){}}
+else{try{k=localStorage.getItem(G)}catch(_){}}
+history.replaceState(null,'',location.pathname+(resto?'#'+resto:''));
+async function abrir(k){
+ const v=await (await fetch('v.json',{cache:'no-store'})).json();
+ const buf=new Uint8Array(await (await fetch('datos.bin?v='+v.v)).arrayBuffer());
+ const llave=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
+ const claro=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},llave,buf.slice(12));
+ const txt=await new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ document.open();document.write(txt);document.close();
+}
+function pedir(aviso){
+ e.innerHTML='<div>Esta página es privada.</div><form id="f"><input id="i" placeholder="Llave" autocomplete="off" autocapitalize="off"><button>Abrir</button><div id="m"></div></form>';
+ document.getElementById('m').textContent=aviso||'';
+ document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();
+  let t=document.getElementById('i').value.trim();const q=t.match(/k=([A-Za-z0-9_-]{43})/);if(q)t=q[1];
+  if(!/^[A-Za-z0-9_-]{43}$/.test(t)){document.getElementById('m').textContent='Esa llave no tiene la forma correcta.';return}
+  try{await abrir(t);try{localStorage.setItem(G,t)}catch(_){}}catch(_){document.getElementById('m').textContent='Esa llave no abre.'}};
+}
+if(!k){pedir();return}
+try{await abrir(k)}catch(x){try{localStorage.removeItem(G)}catch(_){}pedir(navigator.onLine===false?'Sin conexión.':'La llave guardada ya no abre.')}
+})();
+</script></body></html>
