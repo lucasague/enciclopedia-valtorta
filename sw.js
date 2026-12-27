@@ -4,7 +4,7 @@ const CLARO = new Set(['', 'index.html', 'sw.js', 'visor.html', 'v.json', 'datos
 const TIPOS = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8',
   css: 'text/css; charset=utf-8', json: 'application/json; charset=utf-8', txt: 'text/plain; charset=utf-8', svg: 'image/svg+xml',
   webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', woff2: 'font/woff2', woff: 'font/woff',
-  ttf: 'font/ttf', otf: 'font/otf', pdf: 'application/pdf' };
+  ttf: 'font/ttf', otf: 'font/otf', pdf: 'application/pdf', mp3: 'audio/mpeg' };
 const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
 let llave = null;
 const leerLlave = () => new Promise(ok => {
